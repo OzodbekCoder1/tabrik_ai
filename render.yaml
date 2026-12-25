@@ -1,0 +1,36 @@
+databases:
+  - name: ai-tabrik-postgres
+    databaseName: ai_tabrik
+    user: ai_tabrik
+    plan: free
+
+services:
+  - type: worker
+    name: ai-tabrik-bot
+    runtime: python
+    region: frankfurt
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: alembic upgrade head && python main.py
+    healthCheckPath: /
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.7
+      - key: BOT_TOKEN
+        sync: false
+      - key: OWNER_ID
+        value: "8256467158"
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: OPENAI_MODEL
+        value: gpt-4o-mini
+      - key: ELEVENLABS_API_KEY
+        sync: false
+      - key: ELEVENLABS_MODEL_ID
+        value: eleven_multilingual_v2
+      - key: DATABASE_URL
+        fromDatabase:
+          name: ai-tabrik-postgres
+          property: connectionString
+      - key: USE_WEBHOOK
+        value: "false"
